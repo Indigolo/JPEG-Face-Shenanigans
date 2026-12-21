@@ -26,7 +26,7 @@ class RealImageDataset(torch.utils.data.Dataset):
 
     def __getitem__(self, index):
         img = self.D[index]["image"].convert("RGB")
-        return self.t(img)
+        return self.t(img), "real"
 
 if __name__ == "__main__":
     d = RealImageDataset()
