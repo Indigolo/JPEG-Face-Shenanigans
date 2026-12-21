@@ -1,8 +1,7 @@
+from datasets import load_dataset
 import torch
-import matplotlib.pyplot
-from torchvision.datasets import CelebA
 from torchvision import transforms
-from pathlib import Path
+import matplotlib.pyplot
 
 DATASET_LENGTH = 42
 
@@ -11,25 +10,23 @@ class RealImageDataset(torch.utils.data.Dataset):
     def __init__(self) -> None:
         super().__init__()
 
-        transform = transforms.Compose([
+        self.t = transforms.Compose([
             transforms.Resize((256, 256)),
             transforms.ToTensor()
         ])
 
-        self.D = CelebA(
-            root="./data",
-            split="train", # Maybe change to "all"?
-            transform=transform,
-            download=False
-        )
+        self.D = load_dataset(
+                "mattymchen/celeba-hq",
+                split="train"
+            )
+
 
     def __len__(self):
         return DATASET_LENGTH
 
     def __getitem__(self, index):
-        seed = index + 6510
-        img, _ = self.D[seed]
-        return img
+        img = self.D[index]["image"].convert("RGB")
+        return self.t(img)
 
 if __name__ == "__main__":
     d = RealImageDataset()
