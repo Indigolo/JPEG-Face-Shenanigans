@@ -20,11 +20,11 @@ class FakeImageDataset(torch.utils.data.Dataset):
         gen = torch.Generator('cuda').manual_seed(seed)
         z = torch.randn([1, self.G.z_dim], device='cuda', generator=gen)  # latent codes
         img = self.G(z, None)  # NCHW, float32, dynamic range [-1, +1]
-        return img, "fake"
+        return img, 0
 
 if __name__ == "__main__":
     d = FakeImageDataset()
-    img = d[1]
+    img = d[1][0]
     from PIL import Image
 
     out = (img.permute(0, 2, 3, 1) * 127.5 + 128).clamp(0, 255).to(torch.uint8).cpu().numpy()

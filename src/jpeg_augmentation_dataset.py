@@ -4,6 +4,9 @@ from torch.utils.data import ConcatDataset
 from src.fake_dataset import FakeImageDataset
 from src.real_dataset import RealImageDataset
 
+# Sets already combined here
+from src.splits import train_dataset, val_dataset, test_dataset
+
 
 class JpegAugmentationDataset(torch.utils.data.Dataset):
     def __init__(self):
