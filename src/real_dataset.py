@@ -7,7 +7,7 @@ DATASET_LENGTH = 42
 
 
 class RealImageDataset(torch.utils.data.Dataset):
-    def __init__(self) -> None:
+    def __init__(self, mode) -> None:
         super().__init__()
 
         self.t = transforms.Compose([
@@ -17,7 +17,7 @@ class RealImageDataset(torch.utils.data.Dataset):
 
         self.D = load_dataset(
                 "mattymchen/celeba-hq",
-                split="train"
+                split=mode
             )
 
 
@@ -29,7 +29,7 @@ class RealImageDataset(torch.utils.data.Dataset):
         return self.t(img)
 
 if __name__ == "__main__":
-    d = RealImageDataset()
+    d = RealImageDataset("train")
     img = d[1]
 
     out = img.permute(1, 2, 0)
