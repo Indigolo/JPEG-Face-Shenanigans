@@ -1,0 +1,145 @@
+from torch.utils.data import DataLoader
+import torch
+import torch.nn as nn
+from torchvision.models import resnet18, ResNet18_Weights
+
+# Sets already combined here
+from src.splits import train_dataset, val_dataset, test_dataset
+from src.jpeg_augmentation_dataset import JpegAugmentationDataset
+
+BATCH_SIZE = 32
+NUM_WORKERS = 4
+EPOCHS = 10
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+train_loader = DataLoader(
+    train_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=True,
+    num_workers=NUM_WORKERS,
+    pin_memory=(device.type == "cuda")
+)
+
+val_loader = DataLoader(
+    val_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=False,
+    num_workers=NUM_WORKERS,
+    pin_memory=(device.type == "cuda")
+)
+
+test_loader = DataLoader(
+    test_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=False,
+    num_workers=NUM_WORKERS,
+    pin_memory=(device.type == "cuda")
+)
+
+## Init
+weights = ResNet18_Weights.DEFAULT
+model = resnet18(weights=weights)
+
+n_features = model.fc.in_features
+model.fc = nn.Linear(n_features, 2)
+
+model = model.to(device)
+
+
+## Loss & optimizer
+criterion = nn.CrossEntropyLoss()
+
+optimizer = torch.optim.AdamW(
+    model.fc.parameters(),
+    lr=1e-3,
+    weight_decay=1e-4
+)
+
+
+## Training /w frozen backbone
+def train_one_epoch(model, loader, criterion, optimizer, device):
+    model.eval()
+    model.fc.train()
+
+    loss = 0.0
+    correct = 0
+    total = 0
+
+    for images, labels in loader:
+        images = images.to(device, non_blocking = True)
+        labels = labels.to(device, non_blocking = True).long()
+
+        optimizer.zero_grad(set_to_none=True)
+
+        outputs = model(images)
+        batch_loss = criterion(outputs, labels)
+
+        batch_loss.backward()
+        optimizer.step()
+
+        loss += batch_loss.item() * images.size(0)
+
+        predictions = outputs.argmax(dim=1)
+        correct += (predictions == labels).sum().item()
+        total += labels.size(0)
+
+    return (loss / total), (correct / total)
+
+@torch.no_grad()
+def evaluate(model, loader, criterion, device):
+
+    model.eval()
+
+    loss = 0.0
+    correct = 0
+    total = 0
+
+    for images, labels in loader:
+        images = images.to(device, non_blocking=True)
+        labels = labels.to(device, non_blocking=True).long()
+
+        outputs = model(images)
+        batch_loss = criterion(outputs, labels)
+
+        loss += batch_loss.item() * images.size(0)
+
+        predictions = outputs.argmax(dim=1)
+        correct += (predictions == labels).sum().item()
+        total += labels.size(0)
+
+    return (loss / total), (correct / total)
+
+
+best_val_loss = float("inf")
+
+for epoch in range(EPOCHS):
+
+    train_loss, train_acc = train_one_epoch(
+        model, train_loader, criterion, optimizer, device
+    )
+
+    val_loss, val_acc = evaluate(
+        model, val_loader, criterion, device
+    )
+
+    print(
+        f"Epoch [{epoch + 1}/{EPOCHS}] "
+        f"Train Loss: {train_loss:.4f} | "
+        f"Train Acc: {train_acc:.4f} | "
+        f"Val Loss: {val_loss:.4f} | "
+        f"Val Acc: {val_acc:.4f}"
+    )
+
+
+    # Best model
+    if val_loss < best_val_loss:
+
+        best_val_loss = val_loss
+
+        torch.save(
+            model.state_dict(),
+            "best_resnet18.pth"
+        )
+
+        print("Saved best model!")
