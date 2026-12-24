@@ -5,7 +5,7 @@ from src.fake_dataset import FakeImageDataset
 
 
 real_full = RealImageDataset()
-fake_full = FakeImageDataset()
+fake_full = FakeImageDataset(len = len(real_full))
 
 
 def split_dataset(dataset):
