@@ -4,6 +4,7 @@ from torch.utils.data import DataLoader
 import torch
 import torch.nn as nn
 from torchvision.models import resnet18, ResNet18_Weights
+from tqdm import tqdm
 
 # Sets already combined here
 from .splits import train_dataset, val_dataset, test_dataset
@@ -117,7 +118,7 @@ def main(batch_size):
 
     best_val_loss = float("inf")
 
-    for epoch in range(EPOCHS):
+    for epoch in tqdm(range(EPOCHS)):
 
         train_loss, train_acc = train_one_epoch(
             model, train_loader, criterion, optimizer, device
