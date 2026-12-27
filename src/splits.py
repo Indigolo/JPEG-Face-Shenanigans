@@ -1,7 +1,7 @@
 import torch
 from torch.utils.data import random_split, ConcatDataset
-from src.real_dataset import RealImageDataset
-from src.fake_dataset import FakeImageDataset
+from real_dataset import RealImageDataset
+from fake_dataset import FakeImageDataset
 
 
 real_full = RealImageDataset()

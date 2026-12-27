@@ -4,8 +4,8 @@ import torch.nn as nn
 from torchvision.models import resnet18, ResNet18_Weights
 
 # Sets already combined here
-from src.splits import train_dataset, val_dataset, test_dataset
-from src.jpeg_augmentation_dataset import JpegAugmentationDataset
+from splits import train_dataset, val_dataset, test_dataset
+from jpeg_augmentation_dataset import JpegAugmentationDataset
 
 BATCH_SIZE = 32
 NUM_WORKERS = 4
