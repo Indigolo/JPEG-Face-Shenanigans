@@ -6,6 +6,13 @@ import matplotlib.pyplot
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+from torch_utils.ops import upfirdn2d, bias_act
+
+# Mark the plugins as already initialized, so StyleGAN goes straight to the fallback
+for op in (upfirdn2d, bias_act):
+    op._inited = True
+    op._plugin = None
+
 class FakeImageDataset(torch.utils.data.Dataset):
     def __init__(self, len) -> None:
         super().__init__()

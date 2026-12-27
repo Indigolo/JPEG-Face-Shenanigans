@@ -37,7 +37,7 @@ def train_one_epoch(model, loader, criterion, optimizer, device):
     correct = 0
     total = 0
 
-    for images, labels in loader:
+    for images, labels in tqdm(loader):
         images = images.to(device, non_blocking = True)
         labels = labels.to(device, non_blocking = True).long()
 
