@@ -23,6 +23,9 @@ def init_model():
     weights = ResNet18_Weights.DEFAULT
     model = resnet18(weights=weights)
 
+    for param in model.parameters():
+        param.requires_grad = False
+
     n_features = model.fc.in_features
     model.fc = nn.Linear(n_features, 2)
     return model
