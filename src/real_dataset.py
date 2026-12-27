@@ -8,10 +8,7 @@ class RealImageDataset(torch.utils.data.Dataset):
     def __init__(self) -> None:
         super().__init__()
 
-        self.t = transforms.Compose([
-            transforms.Resize((256, 256)),
-            transforms.ToTensor()
-        ])
+        self.t = transforms.ToTensor()
 
         self.D = load_dataset(
                 "mattymchen/celeba-hq",
