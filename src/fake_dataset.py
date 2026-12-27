@@ -4,21 +4,24 @@ import sys
 sys.path.insert(0, "external/stylegan2_ada_pytorch")
 import matplotlib.pyplot
 
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 class FakeImageDataset(torch.utils.data.Dataset):
+
     def __init__(self, len) -> None:
         super().__init__()
         self.length = len
         with open('external/stylegan2_ada_pytorch/ffhq.pkl', 'rb') as f:
-            self.G = pickle.load(f)['G_ema'].cuda()  # torch.nn.Module
+            self.G = pickle.load(f)['G_ema'].to(device)  # torch.nn.Module
+            self.G.eval()
 
     def __len__(self):
         return self.length
 
     def __getitem__(self, index):
         seed = index + 4267
-        gen = torch.Generator('cuda').manual_seed(seed)
-        z = torch.randn([1, self.G.z_dim], device='cuda', generator=gen)  # latent codes
+        gen = torch.Generator(device).manual_seed(seed)
+        z = torch.randn([1, self.G.z_dim], device=device, generator=gen)  # latent codes
         img = self.G(z, None)[0]  # NCHW, float32, dynamic range [-1, +1]
         return img, 0
 
