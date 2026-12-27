@@ -31,7 +31,7 @@ class FakeImageDataset(torch.utils.data.Dataset):
         z = torch.randn([1, self.G.z_dim], device=device, generator=gen)  # latent codes
         img = self.G(z, None)[0]  # NCHW, float32, dynamic range [-1, +1]
 
-        img = img[0].detatch().cpu()
+        img = img[0].detach().cpu()
 
         return img, 0
 
