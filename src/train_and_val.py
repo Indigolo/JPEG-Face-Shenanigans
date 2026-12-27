@@ -11,7 +11,7 @@ from .splits import train_dataset, val_dataset, test_dataset
 from .jpeg_augmentation_dataset import JpegAugmentationDataset
 
 BATCH_SIZE = 32
-NUM_WORKERS = 4
+NUM_WORKERS = 0
 EPOCHS = 10
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
