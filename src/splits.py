@@ -1,10 +1,19 @@
 import torch
-from torch.utils.data import random_split, ConcatDataset
+from torch.utils.data import random_split, ConcatDataset, Subset
 from .real_dataset import RealImageDataset
 from .fake_dataset import FakeImageDataset
 
 
 real_full = RealImageDataset()
+
+n = max(1, len(real_full) // 100)
+indices = torch.randperm(
+    len(real_full),
+    generator=torch.Generator().manual_seed(42)
+)[:n].tolist()
+
+real_full = Subset(real_full, indices)
+
 fake_full = FakeImageDataset(len = len(real_full))
 
 
