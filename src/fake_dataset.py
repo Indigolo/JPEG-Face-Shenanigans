@@ -1,17 +1,16 @@
 import torch
 import pickle
 import sys
-sys.path.insert(0, "../external/stylegan2_ada_pytorch")
+sys.path.insert(0, "external/stylegan2_ada_pytorch")
 import matplotlib.pyplot
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 class FakeImageDataset(torch.utils.data.Dataset):
-
     def __init__(self, len) -> None:
         super().__init__()
         self.length = len
-        with open('../external/stylegan2_ada_pytorch/ffhq.pkl', 'rb') as f:
+        with open('external/stylegan2_ada_pytorch/ffhq.pkl', 'rb') as f:
             self.G = pickle.load(f)['G_ema'].to(device)  # torch.nn.Module
             self.G.eval()
 
@@ -27,7 +26,7 @@ class FakeImageDataset(torch.utils.data.Dataset):
         img = (img + 1) / 2
         img = img.clamp(0, 1)
         img = img.cpu()
-        
+
         return img, 0
 
 if __name__ == "__main__":
