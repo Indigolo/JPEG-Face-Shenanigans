@@ -38,23 +38,13 @@ test_loader = DataLoader(
 )
 
 ## Init
-weights = ResNet18_Weights.DEFAULT
-model = resnet18(weights=weights)
+def init_model():
+    weights = ResNet18_Weights.DEFAULT
+    model = resnet18(weights=weights)
 
-n_features = model.fc.in_features
-model.fc = nn.Linear(n_features, 2)
-
-model = model.to(device)
-
-
-## Loss & optimizer
-criterion = nn.CrossEntropyLoss()
-
-optimizer = torch.optim.AdamW(
-    model.fc.parameters(),
-    lr=1e-3,
-    weight_decay=1e-4
-)
+    n_features = model.fc.in_features
+    model.fc = nn.Linear(n_features, 2)
+    return model
 
 
 ## Training /w frozen backbone
@@ -110,36 +100,50 @@ def evaluate(model, loader, criterion, device):
 
     return (loss / total), (correct / total)
 
+def main():
+    model = init_model().to(device)
 
-best_val_loss = float("inf")
+    ## Loss & optimizer
+    criterion = nn.CrossEntropyLoss()
 
-for epoch in range(EPOCHS):
-
-    train_loss, train_acc = train_one_epoch(
-        model, train_loader, criterion, optimizer, device
+    optimizer = torch.optim.AdamW(
+        model.fc.parameters(),
+        lr=1e-3,
+        weight_decay=1e-4
     )
 
-    val_loss, val_acc = evaluate(
-        model, val_loader, criterion, device
-    )
+    best_val_loss = float("inf")
 
-    print(
-        f"Epoch [{epoch + 1}/{EPOCHS}] "
-        f"Train Loss: {train_loss:.4f} | "
-        f"Train Acc: {train_acc:.4f} | "
-        f"Val Loss: {val_loss:.4f} | "
-        f"Val Acc: {val_acc:.4f}"
-    )
+    for epoch in range(EPOCHS):
 
-
-    # Best model
-    if val_loss < best_val_loss:
-
-        best_val_loss = val_loss
-
-        torch.save(
-            model.state_dict(),
-            "best_resnet18.pth"
+        train_loss, train_acc = train_one_epoch(
+            model, train_loader, criterion, optimizer, device
         )
 
-        print("Saved best model!")
+        val_loss, val_acc = evaluate(
+            model, val_loader, criterion, device
+        )
+
+        print(
+            f"Epoch [{epoch + 1}/{EPOCHS}] "
+            f"Train Loss: {train_loss:.4f} | "
+            f"Train Acc: {train_acc:.4f} | "
+            f"Val Loss: {val_loss:.4f} | "
+            f"Val Acc: {val_acc:.4f}"
+        )
+
+
+        # Best model
+        if val_loss < best_val_loss:
+
+            best_val_loss = val_loss
+
+            torch.save(
+                model.state_dict(),
+                "best_resnet18.pth"
+            )
+
+            print("Saved best model!")
+
+if __name__ == "__main__":
+    main()
