@@ -6,7 +6,7 @@ from .fake_dataset import FakeImageDataset
 
 real_full = RealImageDataset()
 
-n = max(1, len(real_full) // 100)
+n = max(1, len(real_full) // 10)
 indices = torch.randperm(
     len(real_full),
     generator=torch.Generator().manual_seed(42)
