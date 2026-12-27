@@ -1,3 +1,5 @@
+import argparse
+
 from torch.utils.data import DataLoader
 import torch
 import torch.nn as nn
@@ -13,29 +15,7 @@ EPOCHS = 10
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-train_loader = DataLoader(
-    train_dataset,
-    batch_size=BATCH_SIZE,
-    shuffle=True,
-    num_workers=NUM_WORKERS,
-    pin_memory=(device.type == "cuda")
-)
 
-val_loader = DataLoader(
-    val_dataset,
-    batch_size=BATCH_SIZE,
-    shuffle=False,
-    num_workers=NUM_WORKERS,
-    pin_memory=(device.type == "cuda")
-)
-
-test_loader = DataLoader(
-    test_dataset,
-    batch_size=BATCH_SIZE,
-    shuffle=False,
-    num_workers=NUM_WORKERS,
-    pin_memory=(device.type == "cuda")
-)
 
 ## Init
 def init_model():
@@ -100,7 +80,30 @@ def evaluate(model, loader, criterion, device):
 
     return (loss / total), (correct / total)
 
-def main():
+def main(batch_size):
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=NUM_WORKERS,
+        pin_memory=(device.type == "cuda")
+    )
+
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=NUM_WORKERS,
+        pin_memory=(device.type == "cuda")
+    )
+
+    test_loader = DataLoader(
+        test_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=0,
+        pin_memory=(device.type == "cuda")
+    )
     model = init_model().to(device)
 
     ## Loss & optimizer
@@ -146,4 +149,7 @@ def main():
             print("Saved best model!")
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--batch_size", default=32)
+    args = parser.parse_args()
+    main(args.batch_size)
