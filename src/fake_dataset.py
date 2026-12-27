@@ -2,6 +2,7 @@ import torch
 import pickle
 import sys
 sys.path.insert(0, "external/stylegan2_ada_pytorch")
+from torchvision import transforms
 import matplotlib.pyplot
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -30,9 +31,7 @@ class FakeImageDataset(torch.utils.data.Dataset):
         z = torch.randn([1, self.G.z_dim], device=device, generator=gen)  # latent codes
         img = self.G(z, None)[0]  # NCHW, float32, dynamic range [-1, +1]
 
-        img = (img + 1) / 2
-        img = img.clamp(0, 1)
-        img = img.cpu()
+        img = img[0].detatch().cpu()
 
         return img, 0
 
@@ -42,7 +41,7 @@ if __name__ == "__main__":
     from PIL import Image
 
     out = (
-        (img.permute(1, 2, 0) + 1) * 127.5
+        img.permute(1, 2, 0) * 255
     ).clamp(0, 255).to(torch.uint8).cpu().numpy()
     
     image = Image.fromarray(out)

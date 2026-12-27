@@ -8,7 +8,13 @@ class RealImageDataset(torch.utils.data.Dataset):
     def __init__(self) -> None:
         super().__init__()
 
-        self.t = transforms.ToTensor()
+        self.t = transforms.Compose([
+                    transforms.ToTensor(),
+                    transforms.Normalize(
+                        mean=[0.5, 0.5, 0.5],
+                        std=[0.5, 0.5, 0.5]
+                    )
+                ])
 
         self.D = load_dataset(
                 "mattymchen/celeba-hq",
