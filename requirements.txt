@@ -1,7 +1,11 @@
-torch
 numpy
-pillow
-requests
-torchvision
-matplotlib
+scipy
 datasets
+matplotlib
+Pillow
+click
+requests
+tqdm
+imageio
+imageio-ffmpeg==0.4.3
+ninja

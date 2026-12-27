@@ -2,7 +2,6 @@ import torch.utils.data
 from torchvision import transforms
 from PIL import Image
 from io import BytesIO
-import numpy as np
 
 class JpegAugmentationDataset(torch.utils.data.Dataset):
     def __init__(self, dataset):
