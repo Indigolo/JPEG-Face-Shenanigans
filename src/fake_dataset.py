@@ -40,3 +40,4 @@ if __name__ == "__main__":
     
     image = Image.fromarray(out)
     matplotlib.pyplot.imshow(image.resize((256, 256)))
+    matplotlib.pyplot.show()
