@@ -41,7 +41,7 @@ if __name__ == "__main__":
     from PIL import Image
 
     out = (
-        img.permute(1, 2, 0) * 255
+        (img.permute(1, 2, 0) + 1) * 127.5
     ).clamp(0, 255).to(torch.uint8).cpu().numpy()
     
     image = Image.fromarray(out)
