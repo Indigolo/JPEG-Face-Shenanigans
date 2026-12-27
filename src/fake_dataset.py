@@ -23,6 +23,11 @@ class FakeImageDataset(torch.utils.data.Dataset):
         gen = torch.Generator(device).manual_seed(seed)
         z = torch.randn([1, self.G.z_dim], device=device, generator=gen)  # latent codes
         img = self.G(z, None)[0]  # NCHW, float32, dynamic range [-1, +1]
+
+        img = (img + 1) / 2
+        img = img.clamp(0, 1)
+        img = img.cpu()
+        
         return img, 0
 
 if __name__ == "__main__":
