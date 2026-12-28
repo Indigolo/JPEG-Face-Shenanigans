@@ -51,4 +51,4 @@ if __name__ == "__main__":
     parser.add_argument("checkpoint")
     parser.add_argument("--batch_size")
     args = parser.parse_args()
-    main(checkpoint_path=args.checkpoint, batch_size=args.batch_size)
+    test(checkpoint_path=args.checkpoint, batch_size=args.batch_size)
