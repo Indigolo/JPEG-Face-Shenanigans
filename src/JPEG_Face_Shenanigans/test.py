@@ -8,10 +8,15 @@ import torch
 from tqdm import tqdm
 from sklearn.metrics import roc_auc_score
 
-def main(checkpoint_path, batch_size=32):
+
+@torch.no_grad()
+def test(checkpoint_path, batch_size=32):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = init_model().to(device)
     checkpoint = torch.load(checkpoint_path, weights_only=False)
+
+    model.load_state_dict(checkpoint)
+
     test_loader = DataLoader(
         test_dataset,
         batch_size=batch_size,
@@ -19,23 +24,13 @@ def main(checkpoint_path, batch_size=32):
         num_workers=0,
         pin_memory=(device.type == "cuda")
     )
-    model.load_state_dict(checkpoint)
-    roc_auc = test(
-        model=model,
-        loader=test_loader,
-        device=device
-    )
-    print(roc_auc)
-
-@torch.no_grad()
-def test(model, loader, device):
 
     model.eval()
 
     outputs = []
     labels = []
 
-    for images, batch_labels in tqdm(loader):
+    for images, batch_labels in tqdm(test_loader):
         images = images.to(device, non_blocking=True)
         batch_labels = batch_labels.to(device, non_blocking=True).long()
 
@@ -47,10 +42,9 @@ def test(model, loader, device):
     labels = torch.cat(labels) # n
 
     probs = torch.softmax(outputs.float(), dim=1)[:, 1]
-    print(probs, labels)
-    roc_auc = roc_auc_score(labels.numpy(), probs.numpy())
+    roc_auc = roc_auc_score(labels.cpu().numpy(), probs.cpu().numpy())
 
-    return roc_auc
+    print(roc_auc)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
