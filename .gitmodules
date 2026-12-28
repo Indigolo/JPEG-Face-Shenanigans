@@ -1,3 +1,3 @@
 [submodule "external/stylegan2-ada-pytorch"]
-	path = external/stylegan2_ada_pytorch
+	path = src/JPEG_Face_Shenanigans/external/stylegan2_ada_pytorch
 	url = https://github.com/NVlabs/stylegan2-ada-pytorch
