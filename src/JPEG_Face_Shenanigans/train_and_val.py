@@ -84,7 +84,7 @@ def evaluate(model, loader, criterion, device):
 
     return (loss / total), (correct / total)
 
-def main(batch_size):
+def train_and_val(batch_size):
     train_loader = DataLoader(
         train_dataset,
         batch_size=batch_size,
@@ -156,4 +156,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--batch_size", default=32, type=int)
     args = parser.parse_args()
-    main(args.batch_size)
+    train_and_val(args.batch_size)
