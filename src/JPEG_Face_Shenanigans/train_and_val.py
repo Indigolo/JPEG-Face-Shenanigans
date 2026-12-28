@@ -86,7 +86,7 @@ def evaluate(model, loader, criterion, device):
 
 def train_and_val(batch_size):
     train_loader = DataLoader(
-        train_dataset,
+        JpegAugmentationDataset(train_dataset),
         batch_size=batch_size,
         shuffle=True,
         num_workers=NUM_WORKERS,
