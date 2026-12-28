@@ -5,7 +5,7 @@ import matplotlib.pyplot
 
 
 class RealImageDataset(torch.utils.data.Dataset):
-    def __init__(self) -> None:
+    def __init__(self, set) -> None:
         super().__init__()
 
         self.t = transforms.Compose([
@@ -16,21 +16,50 @@ class RealImageDataset(torch.utils.data.Dataset):
                     )
                 ])
 
-        self.D = load_dataset(
-                "mattymchen/celeba-hq",
-                split=Split.ALL # Usually use "all", as the splits are not canonical
+        self.D_train = load_dataset(
+                "eurecom-ds/celeba_hq_mask",
+                split=Split.TRAIN
             )
+
+        self.D_val = load_dataset(
+                "eurecom-ds/celeba_hq_mask",
+                split=Split.VALIDATION
+            )
+        
+        self.D_test = load_dataset(
+                "eurecom-ds/celeba_hq_mask",
+                split=Split.TEST
+            )
+
+        self.set = set
 
 
     def __len__(self):
-        return len(self.D)
+        if self.set == "train":
+            length = len(self.D_train)
+        
+        elif self.set == "val":
+            length = len(self.D_val)
+
+        else:
+            length = len(self.D_test)
+
+        return length
 
     def __getitem__(self, index):
-        img = self.D[index]["image"].convert("RGB")
+        if self.set == "train":
+            img = self.D_train[index]["image"].convert("RGB")
+        
+        elif self.set == "val":
+            img = self.D_val[index]["image"].convert("RGB")
+
+        else:
+            img = self.D_test[index]["image"].convert("RGB")
+
         return self.t(img), 1
 
 if __name__ == "__main__":
-    d = RealImageDataset()
+    d = RealImageDataset("train")
     img = d[1][0]
 
     out = img.permute(1, 2, 0)

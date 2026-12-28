@@ -4,47 +4,51 @@ from .real_dataset import RealImageDataset
 from .fake_dataset import FakeImageDataset
 
 
-real_full = RealImageDataset()
+real_full_train = RealImageDataset("train")
+real_full_val = RealImageDataset("val")
+real_full_test = RealImageDataset("test")
 
-n = max(1, len(real_full) // 10)
-indices = torch.randperm(
-    len(real_full),
+n_train = max(1, len(real_full_train) // 10)
+indices_train = torch.randperm(
+    len(real_full_train),
     generator=torch.Generator().manual_seed(42)
-)[:n].tolist()
+)[:n_train].tolist()
 
-real_full = Subset(real_full, indices)
+n_val = max(1, len(real_full_val) // 10)
+indices_val = torch.randperm(
+    len(real_full_val),
+    generator=torch.Generator().manual_seed(42)
+)[:n_val].tolist()
 
-fake_full = FakeImageDataset(len = len(real_full))
+n_test = max(1, len(real_full_test) // 10)
+indices_test = torch.randperm(
+    len(real_full_test),
+    generator=torch.Generator().manual_seed(42)
+)[:n_test].tolist()
 
+real_full_train = Subset(real_full_train, indices_train)
+real_full_val = Subset(real_full_val, indices_val)
+real_full_test = Subset(real_full_test, indices_test)
 
-def split_dataset(dataset):
-    n = len(dataset)
+fake_full = FakeImageDataset(len = len(real_full_train) + len(real_full_val) + len(real_full_test))
 
-    train_size = int(0.8 * n)
-    val_size = int(0.1 * n)
-    test_size = n - train_size - val_size
-
-    return random_split(
-        dataset,
-        [train_size, val_size, test_size],
+fake_train, fake_val, fake_test = random_split(
+        fake_full,
+        [len(real_full_train), len(real_full_val), len(real_full_test)],
         generator=torch.Generator().manual_seed(42)
     )
 
-
-real_train, real_val, real_test = split_dataset(real_full)
-fake_train, fake_val, fake_test = split_dataset(fake_full)
-
 train_dataset = ConcatDataset([
-    real_train,
+    real_full_train,
     fake_train
 ])
 
 val_dataset = ConcatDataset([
-    real_val,
+    real_full_val,
     fake_val
 ])
 
 test_dataset = ConcatDataset([
-    real_test,
+    real_full_test,
     fake_test
 ])
