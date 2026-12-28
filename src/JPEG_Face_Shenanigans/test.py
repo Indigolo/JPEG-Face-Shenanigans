@@ -44,7 +44,7 @@ def test(checkpoint_path, batch_size=32):
     probs = torch.softmax(outputs.float(), dim=1)[:, 1]
     roc_auc = roc_auc_score(labels.cpu().numpy(), probs.cpu().numpy())
 
-    print(roc_auc)
+    print(f"ROC-AUC: {roc_auc:.2f}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
