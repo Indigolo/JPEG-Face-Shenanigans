@@ -1,6 +1,7 @@
 import torch
 import pickle
 import sys
+from pathlib import Path
 #sys.path.insert(0, "./external/stylegan2_ada_pytorch")
 SG2_DIR = Path(__file__).resolve().parent / "external" / "stylegan2_ada_pytorch"
 sys.path.insert(0, str(SG2_DIR))
