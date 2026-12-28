@@ -101,13 +101,6 @@ def train_and_val(batch_size):
         pin_memory=(device.type == "cuda")
     )
 
-    test_loader = DataLoader(
-        test_dataset,
-        batch_size=batch_size,
-        shuffle=True,
-        num_workers=0,
-        pin_memory=(device.type == "cuda")
-    )
     model = init_model().to(device)
 
     ## Loss & optimizer
