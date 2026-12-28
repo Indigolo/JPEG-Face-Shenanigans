@@ -22,6 +22,12 @@ class FakeImageDataset(torch.utils.data.Dataset):
     def __init__(self, len) -> None:
         super().__init__()
         self.length = len
+
+        self.resize = transforms.Resize(
+            (512, 512),
+            antialias=True
+        )
+        
         with open(f'{SG2_DIR}/ffhq.pkl', 'rb') as f:
             self.G = pickle.load(f)['G_ema'].to(device)  # torch.nn.Module
             self.G.eval()
@@ -35,6 +41,7 @@ class FakeImageDataset(torch.utils.data.Dataset):
         z = torch.randn([1, self.G.z_dim], device=device, generator=gen)  # latent codes
         img = self.G(z, None)[0]  # NCHW, float32, dynamic range [-1, +1]
 
+        img = self.resize(img)
         img = img.cpu()
 
         return img, 0
