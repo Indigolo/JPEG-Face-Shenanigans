@@ -46,7 +46,7 @@ class FakeImageDataset(torch.utils.data.Dataset):
         img = self.G(z, None)[0]  # NCHW, float32, dynamic range [-1, +1]
 
         # img = self.resize(img)
-        img = (img + 1.0 / 2.0)
+        img = (img + 1.0) / 2.0
         img = self.normalize(img)
         img = img.cpu()
 

@@ -81,6 +81,9 @@ def evaluate(model, loader, criterion, device):
     correct = 0
     total = 0
 
+    all_predictions = []
+    all_labels = []
+
     for images, labels in tqdm(loader):
         images = images.to(device, non_blocking=True)
         labels = labels.to(device, non_blocking=True).long()
@@ -94,12 +97,15 @@ def evaluate(model, loader, criterion, device):
         correct += (predictions == labels).sum().item()
         total += labels.size(0)
 
+    print("True labels:", all_labels)
+    print("Predictions:", all_predictions)
+
     return (loss / total), (correct / total)
 
 
 def train_and_val(batch_size):
     train_loader = DataLoader(
-        JpegAugmentationDataset(train_dataset),
+        train_dataset,
         batch_size=batch_size,
         shuffle=True,
         num_workers=NUM_WORKERS,
