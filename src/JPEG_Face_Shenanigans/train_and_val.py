@@ -5,6 +5,7 @@ import torch
 import torch.nn as nn
 from torchvision.models import resnet18, ResNet18_Weights
 from tqdm import tqdm
+from peft import LoraConfig, get_peft_model
 
 # Sets already combined here
 from .splits import train_dataset, val_dataset, test_dataset
@@ -27,13 +28,25 @@ def init_model():
 
     n_features = model.fc.in_features
     model.fc = nn.Linear(n_features, 2)
-    return model
+
+    lora = LoraConfig(
+        r=8,
+        lora_alpha=16,
+        lora_dropout=0.1,
+        target_modules=r"layer4\.\d+\.conv[12]",
+        modules_to_save=["fc"]
+    )
+    
+    return get_peft_model(model, lora)
 
 
 ## Training /w frozen backbone
 def train_one_epoch(model, loader, criterion, optimizer, device):
-    model.eval()
-    model.fc.train()
+    model.train()
+
+    for m in model.modules():
+        if isinstance(m, nn.BatchNorm2d):
+            m.eval()
 
     loss = 0.0
     correct = 0
@@ -106,7 +119,8 @@ def train_and_val(batch_size):
     ## Loss & optimizer
     criterion = nn.CrossEntropyLoss()
 
-    optimizer = torch.optim.AdamW(model.fc.parameters(), lr=1e-3, weight_decay=1e-4)
+    train_params = [p for p in model.parameters() if p.requires_grad]
+    optimizer = torch.optim.AdamW(train_params, lr=1e-3, weight_decay=1e-4)
 
     best_val_loss = float("inf")
 
