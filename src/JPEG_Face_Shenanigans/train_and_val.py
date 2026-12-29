@@ -17,7 +17,6 @@ EPOCHS = 10
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-
 ## Init
 def init_model():
     weights = ResNet18_Weights.DEFAULT
@@ -41,8 +40,8 @@ def train_one_epoch(model, loader, criterion, optimizer, device):
     total = 0
 
     for images, labels in tqdm(loader):
-        images = images.to(device, non_blocking = True)
-        labels = labels.to(device, non_blocking = True).long()
+        images = images.to(device, non_blocking=True)
+        labels = labels.to(device, non_blocking=True).long()
 
         optimizer.zero_grad(set_to_none=True)
 
@@ -60,16 +59,16 @@ def train_one_epoch(model, loader, criterion, optimizer, device):
 
     return (loss / total), (correct / total)
 
+
 @torch.no_grad()
 def evaluate(model, loader, criterion, device):
-
     model.eval()
 
     loss = 0.0
     correct = 0
     total = 0
 
-    for images, labels in loader:
+    for images, labels in tqdm(loader):
         images = images.to(device, non_blocking=True)
         labels = labels.to(device, non_blocking=True).long()
 
@@ -84,13 +83,14 @@ def evaluate(model, loader, criterion, device):
 
     return (loss / total), (correct / total)
 
+
 def train_and_val(batch_size):
     train_loader = DataLoader(
         JpegAugmentationDataset(train_dataset),
         batch_size=batch_size,
         shuffle=True,
         num_workers=NUM_WORKERS,
-        pin_memory=(device.type == "cuda")
+        pin_memory=(device.type == "cuda"),
     )
 
     val_loader = DataLoader(
@@ -98,7 +98,7 @@ def train_and_val(batch_size):
         batch_size=batch_size,
         shuffle=False,
         num_workers=NUM_WORKERS,
-        pin_memory=(device.type == "cuda")
+        pin_memory=(device.type == "cuda"),
     )
 
     model = init_model().to(device)
@@ -106,11 +106,7 @@ def train_and_val(batch_size):
     ## Loss & optimizer
     criterion = nn.CrossEntropyLoss()
 
-    optimizer = torch.optim.AdamW(
-        model.fc.parameters(),
-        lr=1e-3,
-        weight_decay=1e-4
-    )
+    optimizer = torch.optim.AdamW(model.fc.parameters(), lr=1e-3, weight_decay=1e-4)
 
     best_val_loss = float("inf")
 
@@ -120,9 +116,7 @@ def train_and_val(batch_size):
             model, train_loader, criterion, optimizer, device
         )
 
-        val_loss, val_acc = evaluate(
-            model, val_loader, criterion, device
-        )
+        val_loss, val_acc = evaluate(model, val_loader, criterion, device)
 
         print(
             f"Epoch [{epoch + 1}/{EPOCHS}] "
@@ -132,18 +126,14 @@ def train_and_val(batch_size):
             f"Val Acc: {val_acc:.4f}"
         )
 
-
         # Best model
         if val_loss < best_val_loss:
-
             best_val_loss = val_loss
 
-            torch.save(
-                model.state_dict(),
-                "best_resnet18.pth"
-            )
+            torch.save(model.state_dict(), "best_resnet18.pth")
 
             print("Saved best model!")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
