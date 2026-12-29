@@ -11,3 +11,4 @@ imageio-ffmpeg==0.4.3
 ninja
 torchvision
 scipy
+peft
