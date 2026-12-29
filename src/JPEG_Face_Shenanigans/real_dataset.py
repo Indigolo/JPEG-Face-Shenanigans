@@ -8,7 +8,7 @@ class RealImageDataset(torch.utils.data.Dataset):
     def __init__(self, set) -> None:
         super().__init__()
 
-        self.transform = transforms.Compose([
+        self.t = transforms.Compose([
             transforms.Resize((256, 256)),
             transforms.ToTensor(),
             transforms.Normalize(
@@ -17,45 +17,30 @@ class RealImageDataset(torch.utils.data.Dataset):
             )
         ])
 
-        self.D_train = load_dataset(
-                "eurecom-ds/celeba_hq_mask",
-                split=Split.TRAIN
-            )
+        if set == "train":
+            self.D = load_dataset(
+                    "eurecom-ds/celeba_hq_mask",
+                    split=Split.TRAIN
+                )
 
-        self.D_val = load_dataset(
-                "eurecom-ds/celeba_hq_mask",
-                split=Split.VALIDATION
-            )
-        
-        self.D_test = load_dataset(
-                "eurecom-ds/celeba_hq_mask",
-                split=Split.TEST
-            )
+        elif set == "val":
+            self.D = load_dataset(
+                    "eurecom-ds/celeba_hq_mask",
+                    split=Split.VALIDATION
+                )
 
-        self.set = set
+        else:
+            self.D = load_dataset(
+                    "eurecom-ds/celeba_hq_mask",
+                    split=Split.TEST
+                )
 
 
     def __len__(self):
-        if self.set == "train":
-            length = len(self.D_train)
-        
-        elif self.set == "val":
-            length = len(self.D_val)
-
-        else:
-            length = len(self.D_test)
-
-        return length
+        return len(self.D)
 
     def __getitem__(self, index):
-        if self.set == "train":
-            img = self.D_train[index]["image"].convert("RGB")
-        
-        elif self.set == "val":
-            img = self.D_val[index]["image"].convert("RGB")
-
-        else:
-            img = self.D_test[index]["image"].convert("RGB")
+        img = self.D[index]["image"].convert("RGB")
 
         return self.t(img), 1
 
