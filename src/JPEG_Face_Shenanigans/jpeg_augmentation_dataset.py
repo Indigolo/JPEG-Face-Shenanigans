@@ -2,10 +2,13 @@ import torch.utils.data
 from torchvision import transforms
 from torchvision.transforms.v2 import functional as jpg
 
+
 class JpegAugmentationDataset(torch.utils.data.Dataset):
-    def __init__(self, dataset):
+    def __init__(self, dataset, comp_levels=None):
+        if comp_levels is None:
+            comp_levels = [100, 90, 70, 50, 30]
         self.D = dataset
-        self.comp_levels = [100, 90, 70, 50, 30]
+        self.comp_levels = comp_levels
 
         self.transform = transforms.ToTensor()
 
