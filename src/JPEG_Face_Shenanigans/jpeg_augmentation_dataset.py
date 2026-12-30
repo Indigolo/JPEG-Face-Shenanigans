@@ -23,9 +23,9 @@ class JpegAugmentationDataset(torch.utils.data.Dataset):
         image = (image * 255).round().to(torch.uint8)
 
         idx = int(torch.randint(len(self.comp_levels), (1,)).item())
-        
-        if idx != 0:
-            quality = self.comp_levels[idx]
+
+        quality = self.comp_levels[idx]
+        if quality != -1:
             image = jpg.jpeg(image, quality=quality)
 
         image = image.float().div_(255)
