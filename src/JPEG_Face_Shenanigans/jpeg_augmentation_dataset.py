@@ -6,7 +6,7 @@ from torchvision.transforms.v2 import functional as jpg
 class JpegAugmentationDataset(torch.utils.data.Dataset):
     def __init__(self, dataset, comp_levels=None):
         if comp_levels is None:
-            comp_levels = [-1, 100, 90, 70, 50, 30]
+            comp_levels = [-1]
         self.D = dataset
         self.comp_levels = comp_levels
 
