@@ -38,7 +38,7 @@ class FakeImageDataset(torch.utils.data.Dataset):
         seed = index + 4267
         gen = torch.Generator(device).manual_seed(seed)
         z = torch.randn([1, self.G.z_dim], device=device, generator=gen)  # latent codes
-        img = self.G(z, None)[0]  # NCHW, float32, dynamic range [-1, +1]
+        img: torch.Tensor = self.G(z, None)[0]  # NCHW, float32, dynamic range [-1, +1]
 
         # img = self.resize(img)
         img = (img + 1.0) / 2.0
@@ -51,12 +51,8 @@ class FakeImageDataset(torch.utils.data.Dataset):
 if __name__ == "__main__":
     d = FakeImageDataset(len=2)
     img = d[1][0]
-    from PIL import Image
 
-    out = (
-        ((img.permute(1, 2, 0) + 1) * 127.5).clamp(0, 255).to(torch.uint8).cpu().numpy()
-    )
-
-    image = Image.fromarray(out)
-    matplotlib.pyplot.imshow(image.resize((256, 256)))
+    out = img.permute(1, 2, 0)
+    matplotlib.pyplot.imshow(out)
+    matplotlib.pyplot.axis("off")
     matplotlib.pyplot.show()

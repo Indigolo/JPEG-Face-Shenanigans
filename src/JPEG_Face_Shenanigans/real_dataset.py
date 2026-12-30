@@ -13,23 +13,13 @@ class RealImageDataset(torch.utils.data.Dataset):
         )
 
         if set == "train":
-            self.D = load_dataset(
-                    "eurecom-ds/celeba_hq_mask",
-                    split=Split.TRAIN
-                )
+            self.D = load_dataset("eurecom-ds/celeba_hq_mask", split=Split.TRAIN)
 
         elif set == "val":
-            self.D = load_dataset(
-                    "eurecom-ds/celeba_hq_mask",
-                    split=Split.VALIDATION
-                )
+            self.D = load_dataset("eurecom-ds/celeba_hq_mask", split=Split.VALIDATION)
 
         else:
-            self.D = load_dataset(
-                    "eurecom-ds/celeba_hq_mask",
-                    split=Split.TEST
-                )
-
+            self.D = load_dataset("eurecom-ds/celeba_hq_mask", split=Split.TEST)
 
     def __len__(self):
         return len(self.D)
@@ -38,6 +28,7 @@ class RealImageDataset(torch.utils.data.Dataset):
         img = self.D[index]["image"].convert("RGB")
 
         return self.t(img), 1
+
 
 if __name__ == "__main__":
     d = RealImageDataset("train")

@@ -34,9 +34,9 @@ def init_model():
         lora_alpha=16,
         lora_dropout=0.1,
         target_modules=r"layer4\.\d+\.conv[12]",
-        modules_to_save=["fc"]
+        modules_to_save=["fc"],
     )
-    
+
     return get_peft_model(model, lora)
 
 
