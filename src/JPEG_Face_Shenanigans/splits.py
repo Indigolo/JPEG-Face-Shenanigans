@@ -31,7 +31,7 @@ real_full_train = Subset(real_full_train, indices_train)
 real_full_val = Subset(real_full_val, indices_val)
 real_full_test = Subset(real_full_test, indices_test)
 
-fake_full = FakeDiffImageDataset(len = len(real_full_train) + len(real_full_val) + len(real_full_test))
+fake_full = FakeImageDataset(len = len(real_full_train) + len(real_full_val) + len(real_full_test))
 
 fake_train, fake_val, fake_test = random_split(
         fake_full,
