@@ -10,7 +10,9 @@ class JpegAugmentationDataset(torch.utils.data.Dataset):
         self.D = dataset
         self.comp_levels = comp_levels
 
-        self.transform = transforms.ToTensor()
+        self.normalize = transforms.Normalize(
+            mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+        )
 
     def __len__(self):
         return len(self.D)
@@ -27,5 +29,7 @@ class JpegAugmentationDataset(torch.utils.data.Dataset):
             image = jpg.jpeg(image, quality=quality)
 
         image = image.float().div_(255)
+
+        image = self.normalize(image)
 
         return image, label

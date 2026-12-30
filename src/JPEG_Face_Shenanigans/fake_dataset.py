@@ -24,11 +24,6 @@ class FakeImageDataset(torch.utils.data.Dataset):
         super().__init__()
         self.length = len
 
-        self.normalize = transforms.Normalize(
-            mean=[0.485, 0.456, 0.406],
-            std=[0.229, 0.224, 0.225]
-        )
-
         with open(
                 f"{SG2_DIR}/celebahq-res256-mirror-paper256-kimg100000-ada-target0.5.pkl",
                 "rb",
@@ -47,7 +42,7 @@ class FakeImageDataset(torch.utils.data.Dataset):
 
         # img = self.resize(img)
         img = (img + 1.0) / 2.0
-        img = self.normalize(img)
+        img = img.clamp(0, 1)
         img = img.cpu()
 
         return img, 0

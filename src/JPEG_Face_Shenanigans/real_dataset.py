@@ -8,14 +8,9 @@ class RealImageDataset(torch.utils.data.Dataset):
     def __init__(self, set) -> None:
         super().__init__()
 
-        self.t = transforms.Compose([
-            transforms.Resize((256, 256)),
-            transforms.ToTensor(),
-            transforms.Normalize(
-                mean=[0.485, 0.456, 0.406],
-                std=[0.229, 0.224, 0.225]
-            )
-        ])
+        self.t = transforms.Compose(
+            [transforms.Resize((256, 256)), transforms.ToTensor()]
+        )
 
         if set == "train":
             self.D = load_dataset(

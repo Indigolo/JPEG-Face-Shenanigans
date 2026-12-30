@@ -113,7 +113,9 @@ def train_and_val(batch_size):
     )
 
     val_loader = DataLoader(
-        val_dataset,
+        JpegAugmentationDataset(
+            val_dataset, comp_levels=[-1]
+        ),  # only use for normalization
         batch_size=batch_size,
         shuffle=False,
         num_workers=NUM_WORKERS,
