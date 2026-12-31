@@ -2,7 +2,7 @@ import argparse
 
 from torch.utils.data import DataLoader
 
-from src.JPEG_Face_Shenanigans.jpeg_augmentation_dataset import JpegAugmentationDataset
+from .jpeg_augmentation_dataset import JpegAugmentationDataset
 from .train_and_val import init_model
 from .splits import test_dataset
 import torch
