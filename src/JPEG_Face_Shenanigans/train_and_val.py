@@ -103,9 +103,12 @@ def evaluate(model, loader, criterion, device):
     return (loss / total), (correct / total)
 
 
-def train_and_val(batch_size, save_path):
+def train_and_val(batch_size, save_path=None, train_comp_levels=None):
+    if save_path is None:
+        save_path = "best_resnet18.pth"
+
     train_loader = DataLoader(
-        JpegAugmentationDataset(train_dataset, comp_levels=[-1]),
+        JpegAugmentationDataset(train_dataset, comp_levels=train_comp_levels),
         batch_size=batch_size,
         shuffle=True,
         num_workers=NUM_WORKERS,
