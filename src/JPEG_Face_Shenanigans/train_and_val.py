@@ -103,7 +103,7 @@ def evaluate(model, loader, criterion, device):
     return (loss / total), (correct / total)
 
 
-def train_and_val(batch_size):
+def train_and_val(batch_size, save_path):
     train_loader = DataLoader(
         JpegAugmentationDataset(train_dataset, comp_levels=[-1]),
         batch_size=batch_size,
@@ -152,7 +152,7 @@ def train_and_val(batch_size):
         if val_loss < best_val_loss:
             best_val_loss = val_loss
 
-            torch.save(model.state_dict(), "best_resnet18.pth")
+            torch.save(model.state_dict(), save_path)
 
             print("Saved best model!")
 
