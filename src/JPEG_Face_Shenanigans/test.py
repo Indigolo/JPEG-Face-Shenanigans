@@ -11,10 +11,6 @@ from sklearn.metrics import roc_auc_score
 
 
 def test(checkpoint_path, batch_size, comp_levels=[-1, 100, 90, 70, 50, 30]):
-    test_dataset(
-        checkpoint_path=checkpoint_path, dataset=test_dataset, batch_size=batch_size
-    )
-
     comp_levels = comp_levels
     print(f"Testing with JPEG compression levels {comp_levels}")
     for comp in comp_levels:
@@ -22,7 +18,7 @@ def test(checkpoint_path, batch_size, comp_levels=[-1, 100, 90, 70, 50, 30]):
             print("Current compression: Uncompressed")
         else:
             print(f"Current compression: {comp}")
-        test_dataset(
+        test_checkpoint(
             checkpoint_path=checkpoint_path,
             dataset=JpegAugmentationDataset(test_dataset, comp_levels=[comp]),
             batch_size=batch_size,
@@ -30,7 +26,7 @@ def test(checkpoint_path, batch_size, comp_levels=[-1, 100, 90, 70, 50, 30]):
 
 
 @torch.no_grad()
-def test_dataset(checkpoint_path, dataset, batch_size=32):
+def test_checkpoint(checkpoint_path, dataset, batch_size=32):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = init_model().to(device)
     checkpoint = torch.load(checkpoint_path, weights_only=False)
