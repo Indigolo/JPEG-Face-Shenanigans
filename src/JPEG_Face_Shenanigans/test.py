@@ -66,6 +66,6 @@ def test_checkpoint(checkpoint_path, dataset, batch_size=32):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("checkpoint")
-    parser.add_argument("--batch_size")
+    parser.add_argument("--batch_size", default=32, type=int)
     args = parser.parse_args()
     test(checkpoint_path=args.checkpoint, batch_size=args.batch_size)
