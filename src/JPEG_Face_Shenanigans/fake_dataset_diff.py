@@ -1,5 +1,5 @@
 import torch
-from diffusers import DDPMPipeline
+from diffusers import DDPMPipeline, DDIMScheduler
 
 class FakeDiffImageDataset(torch.utils.data.Dataset):
     def __init__(self, len) -> None:
@@ -13,7 +13,9 @@ class FakeDiffImageDataset(torch.utils.data.Dataset):
         model_id = "google/ddpm-celebahq-256"
         pipe = DDPMPipeline.from_pretrained(model_id)
 
-        self.p = pipe.to(self.device)
+        self.p = DDIMScheduler.from_config(
+            pipe.scheduler.config
+        )
 
     def __len__(self):
         return self.length
@@ -26,6 +28,7 @@ class FakeDiffImageDataset(torch.utils.data.Dataset):
         img = self.p(
             batch_size=1,
             generator=generator,
+            num_inference_steps=100,
             output_type="pt"
         ).images[0]
 
